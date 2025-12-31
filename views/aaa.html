@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Invoice</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <style>
+    body {
+      background: #f8f9fa;
+    }
+    .invoice-box {
+      background: #fff;
+      padding: 25px;
+      border-radius: 8px;
+    }
+    .table input {
+      min-width: 100px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container my-5">
+  <div class="invoice-box shadow-sm">
+
+    <h3 class="mb-4">Create Invoice</h3>
+
+    <!-- Customer -->
+    <div class="mb-3">
+      <label class="form-label">Customer</label>
+      <select class="form-select" id="customer">
+        <option value="">Select Customer</option>
+      </select>
+    </div>
+
+    <!-- Invoice Items -->
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>Description</th>
+          <th width="120">Qty</th>
+          <th width="150">Price</th>
+          <th width="150">Total</th>
+          <th width="50"></th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody">
+        <tr>
+          <td><input type="text" class="form-control desc"></td>
+          <td><input type="number" class="form-control qty" value="1"></td>
+          <td><input type="number" class="form-control price" value="0"></td>
+          <td class="item-total">0.00</td>
+          <td>
+            <button class="btn btn-danger btn-sm remove-item">×</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <button class="btn btn-outline-primary mb-3" id="addItem">
+      + Add Item
+    </button>
+
+    <!-- Totals -->
+    <div class="row justify-content-end">
+      <div class="col-md-4">
+        <div class="mb-2">
+          <label>Tax</label>
+          <input type="number" class="form-control" id="tax" value="0">
+        </div>
+        <div class="mb-2">
+          <label>Discount</label>
+          <input type="number" class="form-control" id="discount" value="0">
+        </div>
+        <hr>
+        <h5>Grand Total: <span id="grandTotal">0.00</span></h5>
+      </div>
+    </div>
+
+    <button class="btn btn-success mt-4" id="saveInvoice">
+      Save Invoice
+    </button>
+
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  const itemsBody = document.getElementById("itemsBody");
+  const taxInput = document.getElementById("tax");
+  const discountInput = document.getElementById("discount");
+  const grandTotalEl = document.getElementById("grandTotal");
+
+  function calculateTotals() {
+    let subTotal = 0;
+
+    document.querySelectorAll("#itemsBody tr").forEach(row => {
+      const qty = row.querySelector(".qty").value || 0;
+      const price = row.querySelector(".price").value || 0;
+      const total = qty * price;
+
+      row.querySelector(".item-total").innerText = total.toFixed(2);
+      subTotal += total;
+    });
+
+    const tax = Number(taxInput.value) || 0;
+    const discount = Number(discountInput.value) || 0;
+
+    const grandTotal = subTotal + tax - discount;
+    grandTotalEl.innerText = grandTotal.toFixed(2);
+  }
+
+  document.addEventListener("input", calculateTotals);
+
+  document.getElementById("addItem").onclick = () => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td><input type="text" class="form-control desc"></td>
+      <td><input type="number" class="form-control qty" value="1"></td>
+      <td><input type="number" class="form-control price" value="0"></td>
+      <td class="item-total">0.00</td>
+      <td>
+        <button class="btn btn-danger btn-sm remove-item">×</button>
+      </td>
+    `;
+    itemsBody.appendChild(row);
+  };
+
+  itemsBody.addEventListener("click", e => {
+    if (e.target.classList.contains("remove-item")) {
+      e.target.closest("tr").remove();
+      calculateTotals();
+    }
+  });
+
+  document.getElementById("saveInvoice").onclick = () => {
+    const items = [];
+    document.querySelectorAll("#itemsBody tr").forEach(row => {
+      items.push({
+        description: row.querySelector(".desc").value,
+        quantity: row.querySelector(".qty").value,
+        price: row.querySelector(".price").value
+      });
+    });
+
+    const invoiceData = {
+      customer: document.getElementById("customer").value,
+      items,
+      tax: taxInput.value,
+      discount: discountInput.value
+    };
+
+    console.log("Invoice Data:", invoiceData);
+    alert("Invoice data logged in console");
+  };
+</script>
+
+</body>
+</html>
