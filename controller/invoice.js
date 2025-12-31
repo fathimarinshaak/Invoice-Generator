@@ -56,7 +56,6 @@ exports.viewAllInvoices = async (req, res) => {
                 totalpendingamount += i.Totalprice
             }
         })
-        console.log(totalpaid, totalpaidamount)
 
         res.render("viewallinvoice", { invoices, totalcustomers, totalpaid, totalpending, totalpaidamount, totalpendingamount });
     } catch (error) {
